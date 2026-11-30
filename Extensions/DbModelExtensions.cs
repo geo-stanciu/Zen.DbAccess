@@ -59,9 +59,9 @@ public static class DbModelExtensions
                 .ToArray();
 
             var customColumnNames = properties
-                .Select(x => new { x.Name, Attributes = x.GetCustomAttributes<DbNameAttribute>()?.ToList() })
-                .Where(x => x.Attributes != null && x.Attributes.Count > 0)
-                .ToDictionary(x => x.Name, y => y.Attributes!);
+                .Select(x => new { x.Name, DbNameAttributes = x.GetCustomAttributes<DbNameAttribute>()?.ToList() })
+                .Where(x => x.DbNameAttributes != null && x.DbNameAttributes.Count > 0)
+                .ToDictionary(x => x.Name, y => y.DbNameAttributes!);
 
             foreach (var property in properties)
             {

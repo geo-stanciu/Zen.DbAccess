@@ -53,4 +53,47 @@ internal static class ColumnNameMapUtils
 
         return null;
     }
+
+    public static PropertyInfo? GetModelPropertyForDbColumn(Type classType, string dbCol, Dictionary<string, (List<DbNameAttribute>? dbColumnNames, DataTableColumnAttribute? dtColumnName)> customColumnNames)
+    {
+        var p = classType.GetProperty(dbCol);
+
+        if (p != null)
+            return p;
+
+        p = classType
+            .GetProperties()
+            .FirstOrDefault(x => (customColumnNames.TryGetValue(x.Name, out var customColNames)
+                                  ? (customColNames.dtColumnName != null ? customColNames.dtColumnName.ColumnName == dbCol : customColNames.dbColumnNames?.FirstOrDefault(x => x.DbColumn == dbCol) != null) : null
+                                 ) != null);
+
+        if (p != null)
+            return p;
+
+        var lCol = dbCol.ToLower();
+
+        p = classType.GetProperty(lCol);
+
+        if (p != null)
+            return p;
+
+        string[] parts = lCol.Split('_', StringSplitOptions.RemoveEmptyEntries);
+        StringBuilder sbCol = new StringBuilder();
+
+        foreach (string part in parts)
+        {
+            sbCol
+                .Append(part.Substring(0, 1).ToUpper())
+                .Append(part.Substring(1).ToLower());
+        }
+
+        var camelCaseDbCol = sbCol.ToString();
+
+        p = classType.GetProperty(camelCaseDbCol);
+
+        if (p != null)
+            return p;
+
+        return null;
+    }
 }

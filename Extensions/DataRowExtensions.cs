@@ -28,9 +28,13 @@ public static class DataRowExtensions
 
         var customColumnNames = classType
             .GetProperties()
-            .Select(x => new { x.Name, Attributes = x.GetCustomAttributes<DbNameAttribute>()?.ToList() })
-            .Where(x => x.Attributes != null && x.Attributes.Count > 0)
-            .ToDictionary(x => x.Name, y => y.Attributes!);
+            .Select(x => new {
+                x.Name,
+                DbNameAttributes = x.GetCustomAttributes<DbNameAttribute>()?.ToList(),
+                DTColumnAttribute = x.GetCustomAttribute<DataTableColumnAttribute>()
+            })
+            .Where(x => (x.DbNameAttributes != null && x.DbNameAttributes.Count > 0) || x.DTColumnAttribute != null)
+            .ToDictionary(x => x.Name, y => (y.DbNameAttributes, y.DTColumnAttribute));
 
         for (int i = 0; i < row.Table.Columns.Count; i++)
         {
