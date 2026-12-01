@@ -20,7 +20,7 @@ internal static class ColumnNameMapUtils
         p = classType
             .GetProperties()
             .FirstOrDefault(x => (customColumnNames.TryGetValue(x.Name, out var customColNames)
-                                  ? customColNames.FirstOrDefault(x => x.DbColumn == dbCol)
+                                  ? customColNames.FirstOrDefault(x => x.DbColumn != null && x.DbColumn.Equals(dbCol, StringComparison.OrdinalIgnoreCase))
                                   : null
                                  ) != null);
 
@@ -64,7 +64,7 @@ internal static class ColumnNameMapUtils
         p = classType
             .GetProperties()
             .FirstOrDefault(x => (customColumnNames.TryGetValue(x.Name, out var customColNames)
-                                  ? (customColNames.dtColumnName != null ? customColNames.dtColumnName.ColumnName == dbCol : customColNames.dbColumnNames?.FirstOrDefault(x => x.DbColumn == dbCol) != null) : null
+                                  ? (customColNames.dtColumnName != null ? customColNames.dtColumnName.ColumnName.Equals(dbCol, StringComparison.OrdinalIgnoreCase) : customColNames.dbColumnNames?.FirstOrDefault(x => x.DbColumn != null && x.DbColumn.Equals(dbCol, StringComparison.OrdinalIgnoreCase)) != null) : null
                                  ) != null);
 
         if (p != null)
