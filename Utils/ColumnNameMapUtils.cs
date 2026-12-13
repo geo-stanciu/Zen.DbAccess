@@ -19,10 +19,7 @@ internal static class ColumnNameMapUtils
 
         p = classType
             .GetProperties()
-            .FirstOrDefault(x => (customColumnNames.TryGetValue(x.Name, out var customColNames)
-                                  ? customColNames.FirstOrDefault(x => x.DbColumn != null && x.DbColumn.Equals(dbCol, StringComparison.OrdinalIgnoreCase))
-                                  : null
-                                 ) != null);
+            .FirstOrDefault(x => PropertyMatches(x, dbCol, customColumnNames));
 
         if (p != null)
             return p;
@@ -63,9 +60,7 @@ internal static class ColumnNameMapUtils
 
         p = classType
             .GetProperties()
-            .FirstOrDefault(x => (customColumnNames.TryGetValue(x.Name, out var customColNames)
-                                  ? (customColNames.dtColumnName != null ? customColNames.dtColumnName.ColumnName.Equals(dbCol, StringComparison.OrdinalIgnoreCase) : customColNames.dbColumnNames?.FirstOrDefault(x => x.DbColumn != null && x.DbColumn.Equals(dbCol, StringComparison.OrdinalIgnoreCase)) != null) : null
-                                 ) != null);
+            .FirstOrDefault(x => PropertyMatches(x, dbCol, customColumnNames));
 
         if (p != null)
             return p;
@@ -95,5 +90,45 @@ internal static class ColumnNameMapUtils
             return p;
 
         return null;
+    }
+
+    private static bool PropertyMatches(
+        PropertyInfo p,
+        string dbCol,
+        Dictionary<string, List<DbNameAttribute>> customColumnNames)
+    {
+        if (customColumnNames.TryGetValue(p.Name, out var customColNames))
+        {
+            if (customColNames != null
+                && customColNames.Any(x => x.DbColumn != null && x.DbColumn.Equals(dbCol, StringComparison.OrdinalIgnoreCase)))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool PropertyMatches(
+        PropertyInfo p,
+        string dbCol,
+        Dictionary<string, (List<DbNameAttribute>? dbColumnNames, DataTableColumnAttribute? dtColumnName)> customColumnNames)
+    {
+        if (customColumnNames.TryGetValue(p.Name, out var customColNames))
+        {
+            if (customColNames.dtColumnName != null
+                && customColNames.dtColumnName.ColumnName.Equals(dbCol, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+
+            if (customColNames.dbColumnNames != null
+                && customColNames.dbColumnNames.Any(x => x.DbColumn != null && x.DbColumn.Equals(dbCol, StringComparison.OrdinalIgnoreCase)))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 }
